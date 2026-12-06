@@ -1,0 +1,35 @@
+# Qt Creator
+*.pro.user
+*.pro.user.*
+*.qmlproject.user
+*.qmlproject.user.*
+
+# qmake and compiler output
+.qmake.stash
+Makefile
+Makefile.*
+build/
+debug/
+release/
+*.o
+*.obj
+*.exe
+*.dll
+*.a
+*.lib
+moc_*
+qrc_*
+ui_*
+object_script.*
+
+# Local data
+*.db
+*.sqlite
+*.sqlite3
+data/
+
+# Editor and OS files
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
