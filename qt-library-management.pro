@@ -1,4 +1,4 @@
-QT += core gui widgets network
+QT += core gui widgets network sql
 
 CONFIG += c++17 warn_on
 CONFIG -= app_bundle
@@ -18,6 +18,7 @@ HEADERS += \
     src/accounts/reader_account_service.h \
     src/accounts/reader_editor_dialog.h \
     src/accounts/reader_management_page.h \
+    src/accounts/sqlite_account_repository.h \
     src/app/main_window.h
 
 SOURCES += \
@@ -30,4 +31,5 @@ SOURCES += \
     src/accounts/reader_account_service.cpp \
     src/accounts/reader_editor_dialog.cpp \
     src/accounts/reader_management_page.cpp \
+    src/accounts/sqlite_account_repository.cpp \
     src/app/main_window.cpp
