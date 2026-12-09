@@ -9,6 +9,7 @@
 Makefile
 Makefile.*
 build/
+dist/
 debug/
 release/
 *.o

@@ -30,6 +30,21 @@
 
 ## 本地运行
 
+无需安装 Qt，直接双击：
+
+```text
+dist/qt-library-management/qt-library-management.exe
+```
+
+演示账号：
+
+| 身份 | 用户名 | 密码 |
+| --- | --- | --- |
+| 管理员 | `admin` | `Admin123` |
+| 读者 | `reader` | `Reader123` |
+| 已停用读者 | `disabled_reader` | `Reader123` |
+| 借阅中读者 | `loan_reader` | `Reader123` |
+
 使用 Qt Creator 打开 `qt-library-management.pro`，选择 Qt 6 Kit 后构建运行。命令行构建示例：
 
 ```powershell
