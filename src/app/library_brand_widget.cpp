@@ -9,26 +9,20 @@ LibraryBrandWidget::LibraryBrandWidget(QWidget *parent)
 {
     auto *layout = new QHBoxLayout(this);
     layout->setContentsMargins(0, 0, 0, 0);
-    layout->setSpacing(14);
-
-    auto *seal = new QLabel(QStringLiteral("圖"), this);
-    seal->setObjectName(QStringLiteral("BrandSeal"));
-    seal->setAlignment(Qt::AlignCenter);
-    seal->setFixedSize(52, 52);
+    layout->setSpacing(0);
 
     auto *textLayout = new QVBoxLayout;
     textLayout->setContentsMargins(0, 0, 0, 0);
     textLayout->setSpacing(1);
 
-    auto *title = new QLabel(QStringLiteral("中山大学图书馆"), this);
+    auto *title = new QLabel(QStringLiteral("图书管理系统"), this);
     title->setObjectName(QStringLiteral("LibraryTitle"));
     auto *subtitle =
-        new QLabel(QStringLiteral("SUN YAT-SEN UNIVERSITY LIBRARY"), this);
+        new QLabel(QStringLiteral("LIBRARY MANAGEMENT SYSTEM"), this);
     subtitle->setObjectName(QStringLiteral("LibrarySubtitle"));
 
     textLayout->addWidget(title);
     textLayout->addWidget(subtitle);
 
-    layout->addWidget(seal);
     layout->addLayout(textLayout);
 }

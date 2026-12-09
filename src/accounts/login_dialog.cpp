@@ -19,7 +19,7 @@ LoginDialog::LoginDialog(AuthService &authService, QWidget *parent)
     : QDialog(parent)
     , m_authService(authService)
 {
-    setWindowTitle(QStringLiteral("登录 - 中山大学图书馆"));
+    setWindowTitle(QStringLiteral("登录 - 图书管理系统"));
     setWindowFlag(Qt::WindowContextHelpButtonHint, false);
     setMinimumSize(920, 640);
     resize(980, 680);

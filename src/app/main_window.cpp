@@ -74,7 +74,7 @@ MainWindow::MainWindow(const UserSession &session,
     : QMainWindow(parent)
     , m_session(session)
 {
-    setWindowTitle(QStringLiteral("中山大学图书馆 - %1")
+    setWindowTitle(QStringLiteral("图书管理系统 - %1")
                        .arg(session.isAdmin() ? QStringLiteral("馆员工作台")
                                               : QStringLiteral("读者服务")));
     setMinimumSize(1120, 720);

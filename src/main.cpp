@@ -56,15 +56,6 @@ QString applicationStyleSheet()
             border: none;
             border-bottom: 2px solid #94342f;
         }
-        QLabel#BrandSeal {
-            color: #8b2925;
-            background: #fcf9f2;
-            border: 2px solid #8b2925;
-            border-radius: 26px;
-            font-family: "STKaiti";
-            font-size: 27px;
-            font-weight: 700;
-        }
         QLabel#LibraryTitle {
             color: #76241f;
             font-family: "STKaiti";
