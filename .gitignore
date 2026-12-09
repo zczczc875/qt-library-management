@@ -1,0 +1,24 @@
+﻿# 构建产物
+build/
+build-*/
+*.o
+*.obj
+*.exe
+*.dll
+*.a
+moc_*.cpp
+ui_*.h
+qrc_*.cpp
+
+# Qt Creator 本地配置
+*.pro.user
+*.pro.user.*
+
+# 演示材料 / 假数据预览工程（构建产物与展示物不进公共仓库）
+QT演示材料/
+预览工程/
+
+# 数据库文件（真实数据不进仓库）
+*.db
+*.sqlite
+*.sqlite3
