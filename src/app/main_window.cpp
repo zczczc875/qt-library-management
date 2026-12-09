@@ -2,8 +2,8 @@
 
 #include "accounts/reader_account_service.h"
 #include "accounts/reader_management_page.h"
-#include "library_backdrop_widget.h"
 #include "library_brand_widget.h"
+#include "image_backdrop_widget.h"
 
 #include <QFrame>
 #include <QHBoxLayout>
@@ -103,7 +103,8 @@ MainWindow::MainWindow(const UserSession &session,
     headerLayout->addWidget(openingHours);
     headerLayout->addWidget(makeHeaderUserArea(session, header));
 
-    auto *backdrop = new LibraryBackdropWidget(central);
+    auto *backdrop =
+        new ImageBackdropWidget(QStringLiteral(":/images/login-background.png"), central);
     auto *backdropLayout = new QVBoxLayout(backdrop);
     backdropLayout->setContentsMargins(34, 22, 34, 28);
     backdropLayout->setSpacing(0);

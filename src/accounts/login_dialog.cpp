@@ -21,8 +21,8 @@ LoginDialog::LoginDialog(AuthService &authService, QWidget *parent)
 {
     setWindowTitle(QStringLiteral("登录 - 图书管理系统"));
     setWindowFlag(Qt::WindowContextHelpButtonHint, false);
-    setMinimumSize(920, 640);
-    resize(980, 680);
+    setMinimumSize(1080, 700);
+    resize(1180, 760);
 
     auto *rootLayout = new QVBoxLayout(this);
     rootLayout->setContentsMargins(0, 0, 0, 0);
@@ -45,13 +45,13 @@ LoginDialog::LoginDialog(AuthService &authService, QWidget *parent)
     auto *backdrop =
         new ImageBackdropWidget(QStringLiteral(":/images/login-background.png"), this);
     auto *backdropLayout = new QHBoxLayout(backdrop);
-    backdropLayout->setContentsMargins(76, 42, 76, 42);
+    backdropLayout->setContentsMargins(48, 34, 48, 34);
     backdropLayout->setSpacing(0);
     backdropLayout->addStretch();
 
     auto *card = new QFrame(backdrop);
     card->setObjectName(QStringLiteral("LoginCard"));
-    card->setFixedWidth(438);
+    card->setFixedWidth(400);
     auto *cardLayout = new QVBoxLayout(card);
     cardLayout->setContentsMargins(42, 32, 42, 30);
     cardLayout->setSpacing(10);
@@ -107,8 +107,7 @@ LoginDialog::LoginDialog(AuthService &authService, QWidget *parent)
     cardLayout->addWidget(m_loginButton);
     cardLayout->addWidget(exitButton);
 
-    backdropLayout->addWidget(card);
-    backdropLayout->addStretch();
+    backdropLayout->addWidget(card, 0, Qt::AlignVCenter);
 
     rootLayout->addWidget(header);
     rootLayout->addWidget(backdrop, 1);
