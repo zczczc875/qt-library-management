@@ -4,7 +4,7 @@
 
 #include <QMainWindow>
 
-class QListWidget;
+class QTabBar;
 class QStackedWidget;
 class ReaderAccountService;
 
@@ -22,6 +22,6 @@ signals:
 
 private:
     UserSession m_session;
-    QListWidget *m_navigation = nullptr;
+    QTabBar *m_navigation = nullptr;
     QStackedWidget *m_pages = nullptr;
 };

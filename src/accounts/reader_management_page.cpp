@@ -117,6 +117,8 @@ ReaderManagementPage::ReaderManagementPage(ReaderAccountService &service,
     , m_service(service)
     , m_session(session)
 {
+    setObjectName(QStringLiteral("ReaderManagementPage"));
+
     auto *layout = new QVBoxLayout(this);
     layout->setContentsMargins(32, 28, 32, 28);
     layout->setSpacing(18);
@@ -153,9 +155,10 @@ ReaderManagementPage::ReaderManagementPage(ReaderAccountService &service,
     m_table->verticalHeader()->hide();
     m_table->verticalHeader()->setDefaultSectionSize(42);
     m_table->horizontalHeader()->setHighlightSections(false);
-    m_table->horizontalHeader()->setSectionResizeMode(0, QHeaderView::ResizeToContents);
+    m_table->horizontalHeader()->setSectionResizeMode(0, QHeaderView::Fixed);
     m_table->horizontalHeader()->setSectionResizeMode(1, QHeaderView::Stretch);
     m_table->horizontalHeader()->setSectionResizeMode(2, QHeaderView::ResizeToContents);
+    m_table->setColumnWidth(0, 210);
 
     auto *footer = new QHBoxLayout;
     m_countLabel = new QLabel(this);
