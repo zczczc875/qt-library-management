@@ -51,10 +51,10 @@ LoginDialog::LoginDialog(AuthService &authService, QWidget *parent)
 
     auto *card = new QFrame(backdrop);
     card->setObjectName(QStringLiteral("LoginCard"));
-    card->setFixedWidth(400);
+    card->setFixedWidth(348);
     auto *cardLayout = new QVBoxLayout(card);
-    cardLayout->setContentsMargins(42, 32, 42, 30);
-    cardLayout->setSpacing(10);
+    cardLayout->setContentsMargins(30, 24, 30, 24);
+    cardLayout->setSpacing(8);
 
     auto *accent = new QFrame(card);
     accent->setObjectName(QStringLiteral("AccentBar"));
@@ -93,17 +93,17 @@ LoginDialog::LoginDialog(AuthService &authService, QWidget *parent)
     exitButton->setObjectName(QStringLiteral("ExitButton"));
 
     cardLayout->addWidget(accent);
-    cardLayout->addSpacing(8);
+    cardLayout->addSpacing(4);
     cardLayout->addWidget(title);
     cardLayout->addWidget(subtitle);
-    cardLayout->addSpacing(22);
+    cardLayout->addSpacing(14);
     cardLayout->addWidget(usernameLabel);
     cardLayout->addWidget(m_usernameEdit);
-    cardLayout->addSpacing(2);
+    cardLayout->addSpacing(0);
     cardLayout->addWidget(passwordLabel);
     cardLayout->addWidget(m_passwordEdit);
     cardLayout->addWidget(m_errorLabel);
-    cardLayout->addSpacing(10);
+    cardLayout->addSpacing(6);
     cardLayout->addWidget(m_loginButton);
     cardLayout->addWidget(exitButton);
 

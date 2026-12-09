@@ -215,6 +215,11 @@ void ReaderManagementPage::refresh()
     updateActionState();
 }
 
+void ReaderManagementPage::openCreateReader()
+{
+    createReader();
+}
+
 std::optional<ReaderAccount> ReaderManagementPage::selectedReader() const
 {
     const QModelIndexList rows = m_table->selectionModel()->selectedRows();

@@ -87,7 +87,7 @@ QString applicationStyleSheet()
         }
         QLabel#LoginHeading {
             color: #283532;
-            font-size: 28px;
+            font-size: 25px;
             font-weight: 700;
         }
         QLabel#LoginCaption, QLabel#Subtitle {
@@ -137,6 +137,20 @@ QString applicationStyleSheet()
             color: #624b43;
             background: transparent;
             border: 1px solid #cfc5b5;
+        }
+        QPushButton#HeaderLinkButton {
+            min-height: 30px;
+            padding: 0 9px;
+            color: #625e56;
+            background: transparent;
+            border: 1px solid #cec4b5;
+            border-radius: 2px;
+            font-size: 13px;
+        }
+        QPushButton#HeaderLinkButton:hover {
+            color: #7f2f2a;
+            background: #f0e8dc;
+            border-color: #b9aa95;
         }
         QLineEdit {
             min-height: 40px;
@@ -218,6 +232,47 @@ QString applicationStyleSheet()
         QStackedWidget#PageStack, QWidget#ContentPage {
             background: #fbfaf5;
         }
+        QStackedWidget#SidebarStack {
+            background: #f6f2e9;
+        }
+        QFrame#SectionSidebar {
+            background: #f6f2e9;
+            border: none;
+            border-right: 1px solid #ddd5c8;
+        }
+        QLabel#SectionSidebarHeader {
+            color: #ffffff;
+            background: #a13d36;
+            font-size: 16px;
+            font-weight: 600;
+        }
+        QPushButton#SectionSidebarButton {
+            min-height: 50px;
+            padding: 0 18px;
+            color: #8d332e;
+            background: #fbf8f1;
+            border: none;
+            border-left: 4px solid #a13d36;
+            text-align: left;
+            font-weight: 600;
+        }
+        QPushButton#SectionSidebarAction {
+            min-height: 44px;
+            padding: 0 20px;
+            color: #555851;
+            background: transparent;
+            border: none;
+            border-bottom: 1px solid #e4ddd1;
+            text-align: left;
+        }
+        QPushButton#SectionSidebarAction:hover {
+            color: #84352f;
+            background: #efe7dc;
+        }
+        QLabel#SectionFootnote {
+            color: #948e84;
+            font-size: 12px;
+        }
         QWidget#ReaderManagementPage {
             background: #fbfaf5;
         }
@@ -244,6 +299,25 @@ QString applicationStyleSheet()
             border: none;
             border-bottom: 1px solid #dcd4c6;
             font-weight: 600;
+        }
+        QFrame#QuickServices {
+            background: rgba(34, 48, 46, 224);
+            border: 1px solid #d4cabb;
+            border-top: none;
+        }
+        QToolButton#QuickServiceButton {
+            color: #f8f4eb;
+            background: transparent;
+            border: 1px solid transparent;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+        QToolButton#QuickServiceButton:hover {
+            background: rgba(255, 255, 255, 24);
+            border-color: rgba(255, 255, 255, 62);
+        }
+        QToolButton#QuickServiceButton:pressed {
+            background: rgba(0, 0, 0, 42);
         }
         QMessageBox {
             background: #f7f3ea;

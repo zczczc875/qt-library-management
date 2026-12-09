@@ -21,6 +21,7 @@ public:
                          QWidget *parent = nullptr);
 
     void refresh();
+    void openCreateReader();
 
 private:
     std::optional<ReaderAccount> selectedReader() const;
