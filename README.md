@@ -30,7 +30,7 @@
 
 ## 本地运行
 
-无需安装 Qt，直接双击：
+无需安装 Qt，直接双击项目根目录的 `run-app.cmd`，或运行：
 
 ```text
 dist/qt-library-management/qt-library-management.exe
