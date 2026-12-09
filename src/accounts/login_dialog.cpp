@@ -1,7 +1,7 @@
 #include "login_dialog.h"
 
 #include "auth_service.h"
-#include "app/library_backdrop_widget.h"
+#include "app/image_backdrop_widget.h"
 #include "app/library_brand_widget.h"
 
 #include <QApplication>
@@ -42,7 +42,8 @@ LoginDialog::LoginDialog(AuthService &authService, QWidget *parent)
     hours->setObjectName(QStringLiteral("OpeningHours"));
     headerLayout->addWidget(hours);
 
-    auto *backdrop = new LibraryBackdropWidget(this);
+    auto *backdrop =
+        new ImageBackdropWidget(QStringLiteral(":/images/login-background.png"), this);
     auto *backdropLayout = new QHBoxLayout(backdrop);
     backdropLayout->setContentsMargins(76, 42, 76, 42);
     backdropLayout->setSpacing(0);

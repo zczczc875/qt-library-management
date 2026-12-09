@@ -7,6 +7,7 @@ TEMPLATE = app
 TARGET = qt-library-management
 
 INCLUDEPATH += src
+RESOURCES += resources.qrc
 
 HEADERS += \
     src/accounts/account_repository.h \
@@ -19,6 +20,7 @@ HEADERS += \
     src/accounts/reader_editor_dialog.h \
     src/accounts/reader_management_page.h \
     src/accounts/sqlite_account_repository.h \
+    src/app/image_backdrop_widget.h \
     src/app/library_backdrop_widget.h \
     src/app/library_brand_widget.h \
     src/app/main_window.h
@@ -34,6 +36,7 @@ SOURCES += \
     src/accounts/reader_editor_dialog.cpp \
     src/accounts/reader_management_page.cpp \
     src/accounts/sqlite_account_repository.cpp \
+    src/app/image_backdrop_widget.cpp \
     src/app/library_backdrop_widget.cpp \
     src/app/library_brand_widget.cpp \
     src/app/main_window.cpp
