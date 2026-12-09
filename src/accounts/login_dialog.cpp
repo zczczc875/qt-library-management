@@ -45,7 +45,7 @@ LoginDialog::LoginDialog(AuthService &authService, QWidget *parent)
     auto *backdrop =
         new ImageBackdropWidget(QStringLiteral(":/images/login-background.png"), this);
     auto *backdropLayout = new QHBoxLayout(backdrop);
-    backdropLayout->setContentsMargins(48, 34, 48, 34);
+    backdropLayout->setContentsMargins(48, 20, 48, 24);
     backdropLayout->setSpacing(0);
     backdropLayout->addStretch();
 
@@ -107,7 +107,8 @@ LoginDialog::LoginDialog(AuthService &authService, QWidget *parent)
     cardLayout->addWidget(m_loginButton);
     cardLayout->addWidget(exitButton);
 
-    backdropLayout->addWidget(card, 0, Qt::AlignVCenter);
+    backdropLayout->addWidget(card, 0, Qt::AlignTop);
+    backdropLayout->addStretch();
 
     rootLayout->addWidget(header);
     rootLayout->addWidget(backdrop, 1);
