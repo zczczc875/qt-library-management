@@ -12,3 +12,7 @@
 | 4 号 | 登录、角色分流、管理员读者管理 |
 
 [查看完整分工、模块边界、接口和验收标准](docs/project-plan.md)
+
+**1 号模块进度**：`src/catalog/` 已完成图书列表、搜索、新增、编辑、下架与全馆借阅记录页，
+22 个自动化用例全部通过。接口契约见 [docs/interface-catalog.md](docs/interface-catalog.md)，
+测试记录见 [docs/test-report-1.md](docs/test-report-1.md)。
