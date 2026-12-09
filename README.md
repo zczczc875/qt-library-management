@@ -26,6 +26,8 @@
 
 账号接口、演示账号和 SQLite 接入约定见 [账号与会话接口说明](docs/accounts-interface.md)。
 
+当前界面截图见 [docs/screenshots](docs/screenshots)。
+
 ## 本地运行
 
 使用 Qt Creator 打开 `qt-library-management.pro`，选择 Qt 6 Kit 后构建运行。命令行构建示例：
