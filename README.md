@@ -28,7 +28,7 @@
 
 当前界面截图见 [docs/screenshots](docs/screenshots)。
 
-注册、自动登录、免密登录和验证码属于后续范围扩展，接口与数据库影响见 [PR_DESCRIPTION.md](PR_DESCRIPTION.md)。
+注册、勾选后的免密自动登录和验证码属于后续范围扩展，接口与数据库影响见 [PR_DESCRIPTION.md](PR_DESCRIPTION.md)。
 
 ## 本地运行
 

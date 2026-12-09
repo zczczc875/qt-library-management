@@ -10,8 +10,7 @@
 
 - 读者自助注册。
 - 登录验证码。
-- 自动登录。
-- 免密登录。
+- 勾选“下次免密登录”后的持久化自动登录。
 
 ## 界面预览
 
@@ -23,7 +22,8 @@
 新增建议接口：
 
 ```text
-registerReader(username, displayName, password, captcha) -> Result
+registerReader(username, password, captcha) -> Result
+issueRememberToken(userId, deviceName) -> RememberToken
 loginWithRememberToken(token) -> UserSession
 revokeRememberToken(token) -> Result
 createCaptcha() -> CaptchaChallenge
@@ -58,14 +58,20 @@ auth_tokens(
 
 业务接口仍使用 `UserSession.userId` 和 `UserSession.role`，图书、借阅接口无需改变参数结构。
 
+免密登录流程：
+
+1. 首次使用用户名和密码登录，并勾选“下次免密登录”。
+2. 登录成功后生成随机令牌；令牌哈希写入 `auth_tokens`，原始令牌保存在本机配置或 Windows 凭据存储中。
+3. 下次启动时读取本机令牌，查询 `auth_tokens`，校验有效期、撤销状态和账号启用状态。
+4. 校验成功后直接创建 `UserSession` 进入对应主界面。
+5. 令牌无效、过期、被撤销或账号已停用时，回到普通登录页。
+
 ## 需要确认的规则
 
 1. 读者注册后是立即启用，还是进入待管理员审核状态。
-2. “自动登录”和“免密登录”是否保留为两个功能。当前建议：
-   - 自动登录：下次启动时使用有效令牌自动进入。
-   - 免密登录：在受信任设备上使用令牌进入，不保存密码。
+2. 注册不收集真实姓名；`display_name` 默认使用用户名，或后续允许读者自行设置昵称。
 3. 验证码是始终显示，还是连续登录失败后显示。
-4. 免密登录是否需要短信、邮箱或统一身份认证；当前项目没有这些外部服务。
+4. 令牌默认有效期和同一账号允许保留的设备数量。
 
 ## 对其他成员的影响
 
