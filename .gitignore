@@ -1,0 +1,13 @@
+# 构建与本地运行产物
+build/
+build-local/
+.test-work/
+*.log
+*.o
+*.a
+*.exe
+
+# 编辑器
+.vscode/
+.idea/
+CMakeUserPresets.json
