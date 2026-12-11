@@ -1,13 +1,30 @@
 # 构建与本地运行产物
 build/
+build-*/
 build-local/
 .test-work/
 *.log
 *.o
-*.a
+*.obj
 *.exe
+*.dll
+*.a
+moc_*.cpp
+ui_*.h
+qrc_*.cpp
 
-# 编辑器
+# 编辑器和 Qt Creator 本地配置
 .vscode/
 .idea/
 CMakeUserPresets.json
+*.pro.user
+*.pro.user.*
+
+# 演示材料 / 假数据预览工程（构建产物与展示物不进公共仓库）
+QT演示材料/
+预览工程/
+
+# 数据库文件（真实数据不进仓库）
+*.db
+*.sqlite
+*.sqlite3
