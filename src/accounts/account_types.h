@@ -1,14 +1,11 @@
 #pragma once
 
+#include "common/session.h"
+
 #include <QList>
 #include <QString>
 
 #include <optional>
-
-enum class UserRole {
-    Admin,
-    Reader
-};
 
 enum class AccountError {
     None,
@@ -20,23 +17,6 @@ enum class AccountError {
     UsernameTaken,
     ActiveLoans,
     Storage
-};
-
-struct UserSession {
-    int userId = 0;
-    QString username;
-    QString displayName;
-    UserRole role = UserRole::Reader;
-
-    bool isValid() const
-    {
-        return userId > 0 && !username.isEmpty();
-    }
-
-    bool isAdmin() const
-    {
-        return role == UserRole::Admin;
-    }
 };
 
 struct AccountRecord {
