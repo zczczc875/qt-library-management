@@ -9,6 +9,7 @@
 #include "common/librarytypes.h"
 #include "loantablemodel.h"
 
+#include <QTimer>
 #include <QWidget>
 
 class ReaderService;
@@ -52,7 +53,11 @@ private:
     QPushButton *m_returnButton = nullptr;
     QTableView *m_table = nullptr;
     QLabel *m_status = nullptr;
+    QLabel *m_activeCountLabel = nullptr;
+    QLabel *m_overdueCountLabel = nullptr;
+    QLabel *m_totalCountLabel = nullptr;
 
+    QTimer m_dueTimer;
     LoanTableModel m_model;
     QSortFilterProxyModel *m_proxy = nullptr;
 

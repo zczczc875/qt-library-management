@@ -330,6 +330,60 @@ QString applicationStyleSheet()
         QFrame#PageRule {
             color: #e5ded1;
         }
+        QFrame#LoanSummaryBar {
+            background: #f1ede4;
+            border: 1px solid #ded6c8;
+            border-radius: 5px;
+        }
+        QLabel[role="loanSummary"] {
+            color: #45514d;
+            background: transparent;
+            border: none;
+            font-size: 14px;
+            font-weight: 600;
+            padding: 4px 8px;
+        }
+        QLabel#OverdueLoanCountLabel[alert="true"] {
+            color: #b42318;
+            background: #fff0ee;
+            border: 1px solid #efc2bc;
+            border-radius: 4px;
+        }
+        QComboBox {
+            min-height: 32px;
+            min-width: 112px;
+            padding: 0 9px;
+            background: #fffefb;
+            border: 1px solid #cdc5b7;
+            border-radius: 4px;
+        }
+        QComboBox::drop-down {
+            width: 24px;
+            background: transparent;
+            border: none;
+        }
+        QComboBox QAbstractItemView {
+            color: #2d3230;
+            background: #fffefb;
+            alternate-background-color: #f8f5ee;
+            border: 1px solid #b8ad9c;
+            outline: 0;
+            selection-color: #243a36;
+            selection-background-color: #d8ebe5;
+        }
+        QComboBox QAbstractItemView::item {
+            min-height: 30px;
+            padding: 0 9px;
+        }
+        QComboBox QAbstractItemView::item:hover,
+        QComboBox QAbstractItemView::item:selected {
+            color: #243a36;
+            background: #d8ebe5;
+        }
+        QCheckBox {
+            color: #495550;
+            spacing: 6px;
+        }
         QTableView {
             background: #fffefa;
             alternate-background-color: #f8f5ee;
@@ -342,6 +396,11 @@ QString applicationStyleSheet()
         QTableView::item {
             padding: 0 10px;
         }
+        QTableView QTableCornerButton::section {
+            background: #efebe1;
+            border: none;
+            border-bottom: 1px solid #dcd4c6;
+        }
         QHeaderView::section {
             min-height: 38px;
             padding: 0 10px;
@@ -350,6 +409,14 @@ QString applicationStyleSheet()
             border: none;
             border-bottom: 1px solid #dcd4c6;
             font-weight: 600;
+        }
+        QHeaderView::section:vertical {
+            color: #7a817d;
+            background: #f3f0e8;
+            border: none;
+            border-right: 1px solid #dcd4c6;
+            border-bottom: 1px solid #e4ddd1;
+            font-weight: 400;
         }
         QMessageBox {
             background: #f7f3ea;

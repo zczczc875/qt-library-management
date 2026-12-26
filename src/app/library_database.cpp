@@ -404,6 +404,32 @@ bool upgradeLegacyDemoAccounts(const QSqlDatabase &database, const PasswordHashe
     }
     return true;
 }
+
+bool upgradeDemoBookCategories(const QSqlDatabase &database, QString *error)
+{
+    // 旧库可能已维护过分类，不能假设分类编号与新库相同。
+    const QStringList statements = {
+        QStringLiteral(
+            "INSERT OR IGNORE INTO categories (name) VALUES "
+            "('武侠'), ('世界名著'), ('科幻文学'), ('文学'), ('历史')"),
+        QStringLiteral(
+            "UPDATE books SET category_id = (SELECT id FROM categories WHERE name = "
+            "CASE WHEN books.code = 'DEMO-001' THEN '科幻文学' "
+            "WHEN books.code = 'DEMO-002' THEN '文学' "
+            "WHEN books.code = 'DEMO-003' THEN '历史' "
+            "WHEN books.code LIKE 'JINYONG-%' THEN '武侠' "
+            "WHEN books.code LIKE 'CLASSIC-%' THEN '世界名著' END) "
+            "WHERE category_id = (SELECT id FROM categories WHERE name = '未分类') "
+            "AND (code IN ('DEMO-001', 'DEMO-002', 'DEMO-003') "
+            "OR code LIKE 'JINYONG-%' OR code LIKE 'CLASSIC-%')"),
+    };
+    for (const QString &statement : statements) {
+        if (!execute(database, statement, error)) {
+            return false;
+        }
+    }
+    return true;
+}
 } // namespace
 
 LibraryDatabase::~LibraryDatabase()
@@ -544,7 +570,8 @@ bool LibraryDatabase::seedDemo(const PasswordHasher &passwordHasher, QString *er
             return false;
         }
         if (*appId == demoApplicationId) {
-            return upgradeLegacyDemoAccounts(m_database, passwordHasher, error);
+            return upgradeLegacyDemoAccounts(m_database, passwordHasher, error)
+                && upgradeDemoBookCategories(m_database, error);
         }
 
         const auto hasData = readInteger(m_database, QStringLiteral(
