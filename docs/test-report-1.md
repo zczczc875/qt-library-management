@@ -195,3 +195,18 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\build-local.ps1 -Run
 ACL 限制失败（与代码无关，见第 8 节第 7 条）。
 
 后续交付说明（2026-12-26）：上面的第 10 节和 `images/admin-circulation.png` 是作者阶段 Qt 6.12.0 的原始记录，保留不改。该页面与三号分支合并到 `main` `bcbad2d` 后，已在当时 Windows 11 + Qt 6.9.3 Release 包用真实桌面核对管理员代借、代还、库存/列表刷新、SQLite 到期与审计字段并留存三张整窗截图。随后四号账号扩展合入 `2a9969e`；当前 `8c6ca49` 将默认演示身份改为四个学号账号并保留全部既有功能，重新构建为 CTest 10/10、93 条 Qt Test 记录通过。`8c6ca49` 最终 ZIP 的真实桌面验收、迁移回归和全部证据见 [当前最终测试记录](final-test-record.md)；`bcbad2d` 与 `2a9969e` 的界面记录已分别归档于该页历史索引与 [2a9969e 归档报告](final-test-record-2a9969e.md)。
+
+## 12. 展示优化（2026-12-26）
+
+对应《图书管理系统展示优化清单_管理员端与读者端》：
+
+- 管理员“借阅记录”由 7 列扩为 8 列，新增“应还时间”与“状态”：未归还超期显示红色“超期 N 天”，未超期橙色“未归还”，已归还绿色“已归还”；时间列显示月-日并在 tooltip 保留完整时间。
+- 顶部增加统计：全馆共 N 笔借阅，当前未还 M 笔，超期 K 笔；新增“全部记录 / 仅未归还 / 仅超期 / 仅已归还”筛选。
+- “借还办理”归还列表增加“应还时间”“超期状态”列。
+- 	st_catalog_ui 更新 loanPageRendersRecords 覆盖 8 列、超期筛选与顶部统计，结果 13 passed / 0 failed。
+
+真实程序截图（管理员张永昌 25334162，临时演示库含一笔超期记录）：
+
+![管理员借阅记录：应还时间、超期状态与顶部统计](images/admin-loans-due.png)
+
+完整说明见 [展示优化完成记录](display-optimization-report.md)。

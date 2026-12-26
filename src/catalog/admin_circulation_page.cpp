@@ -1,4 +1,4 @@
-#include "catalog/admin_circulation_page.h"
+﻿#include "catalog/admin_circulation_page.h"
 
 #include "catalog/book_service.h"
 #include "circulation/circulation_service.h"
@@ -26,6 +26,13 @@ QTableWidgetItem *readOnlyItem(const QString &text, int alignment = Qt::AlignLef
     item->setTextAlignment(alignment);
     item->setFlags(item->flags() & ~Qt::ItemIsEditable);
     return item;
+}
+
+QString displayTime(const QString &iso)
+{
+    if (iso.size() >= 10)
+        return iso.mid(5, 5);
+    return iso;
 }
 
 QTableWidget *makeTable(QWidget *parent, const QString &objectName, const QStringList &headers)
@@ -107,7 +114,8 @@ AdminCirculationPage::AdminCirculationPage(CatalogService *catalogService,
                             QStringLiteral("openLoanTable"),
                             {QStringLiteral("记录号"), QStringLiteral("图书编号"),
                              QStringLiteral("书名"), QStringLiteral("读者"),
-                             QStringLiteral("借出时间")});
+                             QStringLiteral("借出时间"), QStringLiteral("应还时间"),
+                             QStringLiteral("超期状态")});
     m_loanTable->setMinimumHeight(60);
 
     m_returnButton = new QPushButton(QStringLiteral("归还所选记录"), this);
@@ -258,7 +266,15 @@ void AdminCirculationPage::refreshLoans()
         m_loanTable->setItem(row, 1, readOnlyItem(loan.bookCode));
         m_loanTable->setItem(row, 2, readOnlyItem(loan.bookTitle));
         m_loanTable->setItem(row, 3, readOnlyItem(loan.readerName));
-        m_loanTable->setItem(row, 4, readOnlyItem(loan.borrowedAt));
+        m_loanTable->setItem(row, 4, readOnlyItem(displayTime(loan.borrowedAt)));
+        m_loanTable->setItem(row, 5, readOnlyItem(displayTime(loan.dueAt)));
+        auto *overdueItem = readOnlyItem(
+            loan.isOverdue ? QStringLiteral("超期 %1 天").arg(qMax(1, loan.overdueDays))
+                           : QStringLiteral("未超期"),
+            Qt::AlignCenter);
+        overdueItem->setForeground(loan.isOverdue ? QColor(QStringLiteral("#c62828"))
+                                                  : QColor(QStringLiteral("#2e7d32")));
+        m_loanTable->setItem(row, 6, overdueItem);
     }
     onSelectionChanged();
 }
