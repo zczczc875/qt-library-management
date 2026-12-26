@@ -8,25 +8,6 @@ namespace {
 
 constexpr const char *kDateTimeFormat = "yyyy-MM-dd HH:mm";
 
-bool isCurrentlyOverdue(const lib::LoanInfo &loan, const QDateTime &now)
-{
-    if (loan.isReturned())
-        return false;
-    return loan.isOverdue || (loan.dueAt.isValid() && now >= loan.dueAt);
-}
-
-int currentOverdueDays(const lib::LoanInfo &loan, const QDateTime &now)
-{
-    if (!isCurrentlyOverdue(loan, now))
-        return 0;
-    if (loan.overdueDays > 0)
-        return loan.overdueDays;
-    if (!loan.dueAt.isValid())
-        return 0;
-    const qint64 lateSeconds = loan.dueAt.secsTo(now);
-    return int(qMax<qint64>(1, (lateSeconds + 86399) / 86400));
-}
-
 int remainingDays(const lib::LoanInfo &loan, const QDateTime &now)
 {
     if (loan.isReturned() || !loan.dueAt.isValid() || now >= loan.dueAt)
@@ -39,8 +20,8 @@ QString dueStatusText(const lib::LoanInfo &loan, const QDateTime &now)
 {
     if (loan.isReturned())
         return QStringLiteral("已归还");
-    if (isCurrentlyOverdue(loan, now))
-        return QStringLiteral("未归还，已超期 %1 天").arg(currentOverdueDays(loan, now));
+    if (loan.isOverdue)
+        return QStringLiteral("未归还，已超期 %1 天").arg(loan.overdueDays);
     if (loan.dueAt.isValid())
         return QStringLiteral("未归还，距离到期还有 %1 天").arg(remainingDays(loan, now));
     return QStringLiteral("未归还");
@@ -112,7 +93,7 @@ QVariant LoanTableModel::data(const QModelIndex &index, int role) const
             return loan.dueAt;
         if (column == ColStatus)
             return loan.isReturned() ? 2
-                                    : (isCurrentlyOverdue(loan, QDateTime::currentDateTime()) ? 0 : 1);
+                                    : (loan.isOverdue ? 0 : 1);
         return data(index, Qt::DisplayRole);
 
     case Qt::TextAlignmentRole:
@@ -123,7 +104,7 @@ QVariant LoanTableModel::data(const QModelIndex &index, int role) const
     case Qt::ForegroundRole:
         if (loan.isReturned())
             return QBrush(QColor(0x9A, 0x9A, 0x9A)); // 已归还的历史记录变灰
-        if (isCurrentlyOverdue(loan, QDateTime::currentDateTime()))
+        if (loan.isOverdue)
             return QBrush(QColor(0xB4, 0x23, 0x18)); // 当前超期记录红色高亮
         return QVariant();
 

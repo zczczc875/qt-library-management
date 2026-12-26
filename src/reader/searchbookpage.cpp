@@ -12,7 +12,6 @@
 #include <QPushButton>
 #include <QSet>
 #include <QSignalBlocker>
-#include <QSortFilterProxyModel>
 #include <QTableView>
 #include <QVBoxLayout>
 
@@ -66,13 +65,11 @@ void SearchBookPage::buildUi()
     filterRow->addWidget(m_availableOnlyCheck);
     filterRow->addStretch(1);
 
-    m_proxy = new QSortFilterProxyModel(this);
-    m_proxy->setSourceModel(&m_model);
-    m_proxy->setSortRole(Qt::EditRole);
 
     m_table = new QTableView(this);
     m_table->setObjectName(QStringLiteral("BookResultTable"));
-    m_table->setModel(m_proxy);
+    // 先对全部筛选结果排序再分页，表格只展示当前页，避免代理模型二次排序。
+    m_table->setModel(&m_model);
     m_table->setSortingEnabled(true);
     m_table->sortByColumn(BookTableModel::ColCode, Qt::AscendingOrder);
     m_table->setSelectionBehavior(QAbstractItemView::SelectRows);
@@ -201,8 +198,8 @@ void SearchBookPage::executeSearch(bool preservePage)
     const auto result = m_service->searchBooks(m_session, keyword);
     if (!result.ok) {
         m_sourceBooks.clear();
-        showStatus(result.message.isEmpty() ? QStringLiteral("查询失败") : result.message);
         applyView();
+        showStatus(result.message.isEmpty() ? QStringLiteral("查询失败") : result.message);
         return;
     }
 
@@ -294,7 +291,6 @@ void SearchBookPage::applyView()
             pageBooks.append(m_filteredBooks.at(index));
     }
     m_model.setBooks(pageBooks);
-    m_proxy->sort(m_sortColumn, m_sortOrder);
 
     int borrowable = 0;
     for (const lib::BookInfo &book : m_filteredBooks) {
@@ -372,7 +368,7 @@ void SearchBookPage::onBorrow()
         return;
     }
 
-    const QModelIndex sourceIndex = m_proxy->mapToSource(selected.first());
+    const QModelIndex sourceIndex = selected.first();
     const lib::BookInfo *book = m_model.bookAt(sourceIndex.row());
     if (!book)
         return;
@@ -403,7 +399,7 @@ void SearchBookPage::updateActionState()
     if (m_table->selectionModel()) {
         const QModelIndexList selected = m_table->selectionModel()->selectedRows();
         if (!selected.isEmpty()) {
-            const QModelIndex sourceIndex = m_proxy->mapToSource(selected.first());
+            const QModelIndex sourceIndex = selected.first();
             const lib::BookInfo *book = m_model.bookAt(sourceIndex.row());
             enabled = book && book->canBorrow();
         }

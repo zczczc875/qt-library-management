@@ -45,6 +45,9 @@ MyLoansPage::MyLoansPage(ReaderService *service, const lib::UserSession &session
     , m_service(service)
     , m_session(session)
 {
+    m_dueTimer.setSingleShot(true);
+    m_dueTimer.setTimerType(Qt::PreciseTimer);
+    connect(&m_dueTimer, &QTimer::timeout, this, &MyLoansPage::reload);
     buildUi();
     reload();
 }
@@ -147,6 +150,7 @@ void MyLoansPage::reload()
     if (!m_service)
         return;
 
+    m_dueTimer.stop();
     const auto result = m_service->listLoans(m_session);
     if (!result.ok) {
         m_allLoans.clear();
@@ -161,6 +165,16 @@ void MyLoansPage::reload()
     }
 
     m_allLoans = result.value;
+    // 在到期或超期天数变化时重新向服务层取值，表格和统计使用同一批记录。
+    const auto now = QDateTime::currentDateTime();
+    for (const auto &loan : m_allLoans) {
+        if (loan.isReturned() || !loan.dueAt.isValid())
+            continue;
+        const auto nextChange = loan.dueAt.addSecs(86400LL * loan.overdueDays + 1);
+        const int delay = int(qBound(1000LL, now.msecsTo(nextChange), 86400000LL));
+        if (!m_dueTimer.isActive() || delay < m_dueTimer.interval())
+            m_dueTimer.start(delay);
+    }
     applyFilter();
 }
 

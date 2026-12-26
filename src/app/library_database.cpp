@@ -407,20 +407,21 @@ bool upgradeLegacyDemoAccounts(const QSqlDatabase &database, const PasswordHashe
 
 bool upgradeDemoBookCategories(const QSqlDatabase &database, QString *error)
 {
+    // 旧库可能已维护过分类，不能假设分类编号与新库相同。
     const QStringList statements = {
         QStringLiteral(
-            "INSERT OR IGNORE INTO categories (id, name) VALUES "
-            "(2, '武侠'), (3, '世界名著'), (4, '科幻文学'), (5, '文学'), (6, '历史')"),
-        QStringLiteral("UPDATE books SET category_id = 4 "
-                       "WHERE code = 'DEMO-001' AND category_id = 1"),
-        QStringLiteral("UPDATE books SET category_id = 5 "
-                       "WHERE code = 'DEMO-002' AND category_id = 1"),
-        QStringLiteral("UPDATE books SET category_id = 6 "
-                       "WHERE code = 'DEMO-003' AND category_id = 1"),
-        QStringLiteral("UPDATE books SET category_id = 2 "
-                       "WHERE code LIKE 'JINYONG-%' AND category_id = 1"),
-        QStringLiteral("UPDATE books SET category_id = 3 "
-                       "WHERE code LIKE 'CLASSIC-%' AND category_id = 1"),
+            "INSERT OR IGNORE INTO categories (name) VALUES "
+            "('武侠'), ('世界名著'), ('科幻文学'), ('文学'), ('历史')"),
+        QStringLiteral(
+            "UPDATE books SET category_id = (SELECT id FROM categories WHERE name = "
+            "CASE WHEN books.code = 'DEMO-001' THEN '科幻文学' "
+            "WHEN books.code = 'DEMO-002' THEN '文学' "
+            "WHEN books.code = 'DEMO-003' THEN '历史' "
+            "WHEN books.code LIKE 'JINYONG-%' THEN '武侠' "
+            "WHEN books.code LIKE 'CLASSIC-%' THEN '世界名著' END) "
+            "WHERE category_id = (SELECT id FROM categories WHERE name = '未分类') "
+            "AND (code IN ('DEMO-001', 'DEMO-002', 'DEMO-003') "
+            "OR code LIKE 'JINYONG-%' OR code LIKE 'CLASSIC-%')"),
     };
     for (const QString &statement : statements) {
         if (!execute(database, statement, error)) {

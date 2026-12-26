@@ -4,12 +4,8 @@ PRAGMA foreign_keys = ON;
 
 BEGIN IMMEDIATE;
 
-INSERT OR IGNORE INTO categories (id, name) VALUES
-    (2, '武侠'),
-    (3, '世界名著'),
-    (4, '科幻文学'),
-    (5, '文学'),
-    (6, '历史');
+INSERT OR IGNORE INTO categories (name) VALUES
+    ('武侠'), ('世界名著'), ('科幻文学'), ('文学'), ('历史');
 
 INSERT OR ROLLBACK INTO users
     (id, username, display_name, password_hash, role, is_active,
@@ -21,9 +17,9 @@ INSERT OR ROLLBACK INTO users
 
 INSERT OR ROLLBACK INTO books
     (id, code, title, author, category_id, total_count, available_count, is_active) VALUES
-    (1, 'DEMO-001', '星港图书馆', '顾小舟', 4, 2, 1, 1),
-    (2, 'DEMO-002', '松风拾页', '陆青禾', 5, 1, 0, 1),
-    (3, 'DEMO-003', '旧城书房', '林远帆', 6, 1, 1, 0);
+    (1, 'DEMO-001', '星港图书馆', '顾小舟', (SELECT id FROM categories WHERE name = '科幻文学'), 2, 1, 1),
+    (2, 'DEMO-002', '松风拾页', '陆青禾', (SELECT id FROM categories WHERE name = '文学'), 1, 0, 1),
+    (3, 'DEMO-003', '旧城书房', '林远帆', (SELECT id FROM categories WHERE name = '历史'), 1, 1, 0);
 
 -- 补入 15 种金庸作品和 50 种世界名著。新书的可借量等于馆藏量。
 WITH catalog(code, title, author, copies) AS (VALUES
@@ -96,7 +92,8 @@ WITH catalog(code, title, author, copies) AS (VALUES
 INSERT OR ROLLBACK INTO books
     (code, title, author, category_id, total_count, available_count, is_active)
 SELECT code, title, author,
-       CASE WHEN code LIKE 'JINYONG-%' THEN 2 ELSE 3 END,
+       (SELECT id FROM categories WHERE name =
+           CASE WHEN catalog.code LIKE 'JINYONG-%' THEN '武侠' ELSE '世界名著' END),
        copies, copies, 1
 FROM catalog;
 

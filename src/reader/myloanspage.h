@@ -9,6 +9,7 @@
 #include "common/librarytypes.h"
 #include "loantablemodel.h"
 
+#include <QTimer>
 #include <QWidget>
 
 class ReaderService;
@@ -56,6 +57,7 @@ private:
     QLabel *m_overdueCountLabel = nullptr;
     QLabel *m_totalCountLabel = nullptr;
 
+    QTimer m_dueTimer;
     LoanTableModel m_model;
     QSortFilterProxyModel *m_proxy = nullptr;
 

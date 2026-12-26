@@ -116,6 +116,9 @@ private slots:
     void invalidSessionIsRejected();
 
     // ---- 界面层 ----
+    void failedSearchKeepsErrorMessage();
+    void sortingSpansPages();
+    void overdueUpdatesWhilePageIsOpen();
     void defaultBrowseShowsActiveBooksByPage();
     void searchSupportsCategoryAvailabilityAndPaging();
     void noStockRowDisablesBorrowButton();
@@ -401,6 +404,62 @@ void TestReader::invalidSessionIsRejected()
 }
 
 // ---------------- 界面层 ----------------
+
+void TestReader::failedSearchKeepsErrorMessage()
+{
+    const auto result = m_adapter->searchBooks({}, QStringLiteral("星港"));
+    QVERIFY(!result.ok && !result.message.isEmpty());
+    SearchBookPage page(m_adapter.get(), {});
+    page.search(QStringLiteral("星港"));
+    auto *status = page.findChild<QLabel *>(QStringLiteral("BookResultStatusLabel"));
+    QVERIFY(status);
+    QCOMPARE(status->text(), result.message);
+}
+
+void TestReader::sortingSpansPages()
+{
+    SearchBookPage page(m_adapter.get(), readerA());
+    auto *table = page.findChild<QTableView *>(QStringLiteral("BookResultTable"));
+    auto *next = page.findChild<QPushButton *>(QStringLiteral("NextPageButton"));
+    QVERIFY(table && next);
+    table->sortByColumn(BookTableModel::ColTitle, Qt::AscendingOrder);
+    QString previous;
+    QSet<QString> codes;
+    for (int i = 0; i < 7; ++i) {
+        QCOMPARE(table->model()->rowCount(), i == 6 ? 7 : 10);
+        for (int row = 0; row < table->model()->rowCount(); ++row) {
+            const QString title = table->model()->index(row, BookTableModel::ColTitle).data().toString();
+            QVERIFY(previous.isEmpty() || QString::localeAwareCompare(previous, title) <= 0);
+            previous = title;
+            codes.insert(table->model()->index(row, BookTableModel::ColCode).data().toString());
+        }
+        QCOMPARE(next->isEnabled(), i < 6);
+        if (i < 6)
+            next->click();
+    }
+    QCOMPARE(codes.size(), 67);
+}
+
+void TestReader::overdueUpdatesWhilePageIsOpen()
+{
+    QSqlQuery q(m_storage->database());
+    QVERIFY(q.exec(QStringLiteral(
+        "UPDATE loans SET borrowed_at = strftime('%Y-%m-%dT%H:%M:%SZ','now','-1 day'), "
+        "due_at = strftime('%Y-%m-%dT%H:%M:%SZ','now','+2 seconds') WHERE id = 1")));
+    MyLoansPage page(m_adapter.get(), readerA());
+    auto *table = page.findChild<QTableView *>(QStringLiteral("LoanTable"));
+    auto *filter = page.findChild<QComboBox *>(QStringLiteral("LoanFilterCombo"));
+    auto *count = page.findChild<QLabel *>(QStringLiteral("OverdueLoanCountLabel"));
+    QVERIFY(table && filter && count);
+    filter->setCurrentIndex(filter->findText(QStringLiteral("仅超期")));
+    QCOMPARE(count->text(), QStringLiteral("当前超期 0"));
+    QCOMPARE(table->model()->rowCount(), 0);
+    QTRY_COMPARE_WITH_TIMEOUT(table->model()->rowCount(), 1, 6000);
+    QCOMPARE(count->text(), QStringLiteral("当前超期 1"));
+    const QModelIndex status = table->model()->index(0, LoanTableModel::ColStatus);
+    QVERIFY(status.data().toString().contains(QStringLiteral("已超期 1 天")));
+    QCOMPARE(status.data(Qt::ForegroundRole).value<QBrush>().color(), QColor(0xB4, 0x23, 0x18));
+}
 
 void TestReader::defaultBrowseShowsActiveBooksByPage()
 {

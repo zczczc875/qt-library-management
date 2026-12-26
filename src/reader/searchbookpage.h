@@ -21,7 +21,6 @@ class QComboBox;
 class QLabel;
 class QLineEdit;
 class QPushButton;
-class QSortFilterProxyModel;
 class QTableView;
 
 class SearchBookPage : public QWidget
@@ -77,7 +76,6 @@ private:
     QLabel *m_pageLabel = nullptr;
 
     BookTableModel m_model;
-    QSortFilterProxyModel *m_proxy = nullptr;
     QList<lib::BookInfo> m_sourceBooks;
     QList<lib::BookInfo> m_filteredBooks;
     int m_currentPage = 1;

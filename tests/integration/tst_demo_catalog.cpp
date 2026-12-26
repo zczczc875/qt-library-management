@@ -82,12 +82,48 @@ class TestDemoCatalog : public QObject
     Q_OBJECT
 
 private slots:
+    void categoryUpgradeUsesNamesAndPreservesManualChoices();
     void seedsAndSearchesBilingualCatalog();
     void reopeningAndReseedingPreserveBorrowing();
     void seedsNamedStudentDemoAccounts();
     void upgradesLegacyDemoAccountsWithoutLosingData();
     void legacyUpgradeRejectsOccupiedUsernameAtomically();
 };
+
+void TestDemoCatalog::categoryUpgradeUsesNamesAndPreservesManualChoices()
+{
+    QTemporaryDir directory;
+    LibraryDatabase storage;
+    const PasswordHasher hasher(1000);
+    QString error;
+    QVERIFY2(storage.open(directory.filePath(QStringLiteral("demo.sqlite3")), &error), qPrintable(error));
+    QSqlQuery q(storage.database());
+    QVERIFY(q.exec(QStringLiteral("INSERT INTO categories VALUES (2, '计算机'), (9, '武侠')")));
+    QVERIFY2(storage.seedDemo(hasher, &error), qPrintable(error));
+    QVERIFY(q.exec(QStringLiteral("SELECT category_id FROM books WHERE code = 'JINYONG-001'")));
+    QVERIFY(q.next());
+    QCOMPARE(q.value(0).toInt(), 9);
+    q.finish();
+
+    QVERIFY(q.exec(QStringLiteral("UPDATE books SET category_id = 1")));
+    QVERIFY(q.exec(QStringLiteral("UPDATE books SET category_id = 2 WHERE code = 'DEMO-001'")));
+    QVERIFY(q.exec(QStringLiteral("DELETE FROM categories WHERE id NOT IN (1, 2, 9)")));
+    for (int pass = 0; pass < 2; ++pass) {
+        QVERIFY2(storage.seedDemo(hasher, &error), qPrintable(error));
+        QVERIFY(q.exec(QStringLiteral(
+            "SELECT COUNT(*), SUM(category_id = 9), SUM(category_id = 1), "
+            "SUM(code = 'DEMO-001' AND category_id = 2), "
+            "SUM(code LIKE 'CLASSIC-%' AND c.name = '世界名著') "
+            "FROM books b JOIN categories c ON b.category_id = c.id")));
+        QVERIFY(q.next());
+        QCOMPARE(q.value(0).toInt(), 68);
+        QCOMPARE(q.value(1).toInt(), 15);
+        QCOMPARE(q.value(2).toInt(), 0);
+        QCOMPARE(q.value(3).toInt(), 1);
+        QCOMPARE(q.value(4).toInt(), 50);
+        q.finish();
+    }
+}
 
 void TestDemoCatalog::seedsAndSearchesBilingualCatalog()
 {
