@@ -2,6 +2,10 @@
 
 对应 issue #9。目标是把 Qt 运行库、Windows 平台插件和 SQLite 驱动随程序一起交付，使目标电脑不需要安装 Qt。
 
+## Excel 批量导入版（3f4304f）
+
+本版新增 `start-import-test.cmd`。该入口用临时库测试导入，常规演示及正常模式的运行方式不变。当前版本的文件校验值、实测截图和回归结果见 [导入验收记录](final-test-record.md)。下面的读者端及更早版本记录仅供追溯。
+
 ## 一键构建
 
 构建电脑需要 Windows x64、Qt 6 MinGW Kit、CMake、Ninja 和 MinGW。脚本为纯 ASCII，可直接在 Windows 自带的 PowerShell 5.1 中运行，也支持 PowerShell 7。
@@ -114,9 +118,9 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools\test-windows-packa
 
 上述回归仍是在当前本机完成的构建、精简 `PATH` 的隔离启动和真实窗口操作；不能替代下面第二台实体电脑的人工验收。
 
-## 读者端集成版（2026-12-26，1c952e9）
+## 历史读者端集成版（2026-12-26，1c952e9）
 
-当前交付包已通过本机独立目录演示启动与数据库检查。文件大小、SHA-256 及自动化测试结果见 [读者端功能与交付包验收记录](final-test-record.md)。
+该版已通过本机独立目录演示启动与数据库检查，见 [读者端功能与交付包验收记录](final-test-record-1c952e9.md)。
 
 ## 历史 main 回归验收（2026-12-26，精简重复导航，17fc93c）
 

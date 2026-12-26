@@ -1,5 +1,9 @@
 # 1 号模块接口说明（图书管理）
 
+## Excel 批量导入
+
+`CatalogService::importExcel(session, path, preview)` 仅接受管理员会话。`preview=true` 只校验和统计，确认时按当前库存重新校验，在一次数据库事务中写入通过校验的行。返回值 `BookImportResult` 包含新增、更新、拒绝的行数、每行结果、错误表路径和文件级错误。详见 [字段说明和验证结果](final-test-record.md)。
+
 适用范围：`src/catalog/`。本文档是 1 号与其他三人联调时的契约草案，字段与接口名以
 [project-plan.md](project-plan.md) 第 2、3 节为准，落地细节在此固定。
 
