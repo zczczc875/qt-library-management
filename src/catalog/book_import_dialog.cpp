@@ -43,15 +43,11 @@ BookImportDialog::BookImportDialog(CatalogService *service, const UserSession &s
     auto *title = new QLabel("从 Excel 导入图书", this);
     title->setStyleSheet("font-size: 21px; font-weight: bold; color: #293f3a;");
     layout->addWidget(title);
-    auto *help = new QLabel("第一张工作表须有图书编号、书名、作者、馆藏数量，分类可选。"
-                            "相同编号会更新原书，馆藏数量填总册数，不会改变已借数量。", this);
-    help->setWordWrap(true);
-    layout->addWidget(help);
     auto *fileRow = new QHBoxLayout;
     m_choose = new QPushButton("选择 Excel 文件", this);
     m_choose->setObjectName("chooseExcelButton");
     m_template = new QPushButton("保存空白模板", this);
-    m_filename = new QLabel("支持 .xlsx 文件，最多 10,000 条书目", this);
+    m_filename = new QLabel(this);
     m_filename->setTextFormat(Qt::PlainText);
     m_filename->setWordWrap(true);
     fileRow->addWidget(m_choose);
@@ -59,7 +55,9 @@ BookImportDialog::BookImportDialog(CatalogService *service, const UserSession &s
     fileRow->addWidget(m_template);
     layout->addLayout(fileRow);
 
-    m_summary = new QLabel("选好文件后可先预览，确认后才会写入馆藏。", this);
+    m_summary = new QLabel(this);
+    m_summary->hide();
+    m_summary->setWordWrap(true);
     m_summary->setTextFormat(Qt::PlainText);
     m_summary->setObjectName("importSummary");
     m_summary->setStyleSheet("font-weight: bold; color: #205e57;");
@@ -79,11 +77,6 @@ BookImportDialog::BookImportDialog(CatalogService *service, const UserSession &s
         m_table->setColumnWidth(i, widths[i]);
     m_table->horizontalHeader()->setSectionResizeMode(6, QHeaderView::Stretch);
     layout->addWidget(m_table, 1);
-    m_note = new QLabel("不合规的行会跳过并另存到原表同一文件夹。全部合规时不生成错误表。", this);
-    m_note->setWordWrap(true);
-    m_note->setTextFormat(Qt::PlainText);
-    m_note->setTextInteractionFlags(Qt::TextSelectableByMouse);
-    layout->addWidget(m_note);
     auto *actions = new QHBoxLayout;
     m_open = new QPushButton("打开错误表", this);
     m_open->hide();
@@ -128,7 +121,7 @@ void BookImportDialog::saveTemplate()
     if (!CatalogXlsx::write(path, CatalogService::importHeaders(), {}, &error))
         QMessageBox::warning(this, "模板未保存", error);
     else
-        m_note->setText("模板已保存到 " + QDir::toNativeSeparators(path));
+        QMessageBox::information(this, "模板已保存", QDir::toNativeSeparators(path));
 }
 
 void BookImportDialog::previewFile(const QString &path)
@@ -147,7 +140,7 @@ void BookImportDialog::confirm()
     if (current.size() != m_source.size() || current.lastModified() != m_source.lastModified()) {
         previewFile(current.filePath());
         if (m_result.ok())
-            m_note->setText("文件已变更，请核对新的预览后再次确认。");
+            m_summary->setText("文件已变更 · " + m_summary->text());
         return;
     }
     m_result = m_service->importExcel(m_session, current.absoluteFilePath());
@@ -156,11 +149,12 @@ void BookImportDialog::confirm()
 
 void BookImportDialog::render(bool completed)
 {
+    m_summary->show();
     m_import->setEnabled(m_result.ok());
     if (!m_result.ok()) {
         m_table->setRowCount(0);
-        m_summary->setText("未导入，请检查后重新选择文件。");
-        m_note->setText(m_result.error);
+        m_import->setText("确认导入");
+        m_summary->setText(m_result.error);
         return;
     }
     const int valid = m_result.added + m_result.updated;
@@ -175,7 +169,7 @@ void BookImportDialog::render(bool completed)
     m_summary->setText((completed ? QStringLiteral("已处理") : QStringLiteral("预览"))
         + QStringLiteral(" %1 行    新增 %2    更新 %3    不合规 %4")
               .arg(m_result.rows.size()).arg(m_result.added).arg(m_result.updated).arg(m_result.rejected)
-        + (shown < m_result.rows.size() ? QStringLiteral("    仅预览 200 行，问题行优先") : QString()));
+        + (shown < m_result.rows.size() ? QStringLiteral("    显示 200 行") : QString()));
     m_table->setRowCount(0);
     m_table->setRowCount(shown);
     for (int r = 0; r < shown; ++r) {
@@ -196,8 +190,6 @@ void BookImportDialog::render(bool completed)
     m_table->scrollToTop();
     if (!completed) {
         m_import->setText(valid > 0 ? QStringLiteral("确认导入 %1 行").arg(valid) : "生成错误表");
-        m_note->setText(m_result.rejected ? "红色行不会写入。确认后将把这些行和错误原因另存到原表同一文件夹。"
-                                         : "全部通过校验，本次不会生成错误表。");
         return;
     }
     m_completed = true;
@@ -207,6 +199,5 @@ void BookImportDialog::render(bool completed)
     m_close->setText("完成");
     m_close->setFocus();
     m_open->setVisible(!m_result.errorFile.isEmpty());
-    m_note->setText(m_result.errorFile.isEmpty() ? "所有书目已成功导入。"
-        : "请修正错误表后重新导入。文件已保存到 " + QDir::toNativeSeparators(m_result.errorFile));
+    m_open->setToolTip(QDir::toNativeSeparators(m_result.errorFile));
 }

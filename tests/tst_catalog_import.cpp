@@ -204,12 +204,27 @@ private slots:
         AdminCatalogPage catalog(&service, admin);
         auto *entry = catalog.findChild<QPushButton *>("importExcelButton");
         QVERIFY(entry && entry->isEnabled());
+        auto *status = catalog.findChild<QLabel *>("statusLabel");
+        QVERIFY(status && status->isHidden());
         BookImportDialog dialog(&service, admin);
         auto *confirm = dialog.findChild<QPushButton *>("confirmImportButton");
         auto *table = dialog.findChild<QTableWidget *>("importPreview");
         QVERIFY(confirm && table);
         QVERIFY(!confirm->isEnabled());
+        auto *summary = dialog.findChild<QLabel *>("importSummary");
+        QVERIFY(summary && summary->isHidden());
+        auto visibleLabels = [&dialog] {
+            QStringList labels;
+            for (auto *label : dialog.findChildren<QLabel *>(QString(), Qt::FindDirectChildrenOnly))
+                if (!label->isHidden() && !label->text().isEmpty())
+                    labels.append(label->text());
+            return labels;
+        };
+        QCOMPARE(visibleLabels(), QStringList{QStringLiteral("从 Excel 导入图书")});
         dialog.previewFile(path);
+        QVERIFY(!summary->isHidden());
+        QCOMPARE(visibleLabels().size(), 3); // 标题、文件名、统计
+        QVERIFY(summary->text().contains("不合规 2"));
         QVERIFY2(dialog.resultData().ok(), qPrintable(dialog.resultData().error));
         QVERIFY(confirm->isEnabled());
         QCOMPARE(table->rowCount(), 10);
@@ -219,6 +234,7 @@ private slots:
         QCOMPARE(workbooks().size(), 1);
         confirm->click();
         QVERIFY2(dialog.completed(), qPrintable(dialog.resultData().error));
+        QCOMPARE(visibleLabels().size(), 3);
         QCOMPARE(dialog.resultData().added, 8);
         QCOMPARE(dialog.resultData().rejected, 2);
         const auto result = service.searchBooks(admin, "WX-");

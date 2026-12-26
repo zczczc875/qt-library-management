@@ -28,7 +28,6 @@ private:
     bool m_completed = false;
     QLabel *m_filename;
     QLabel *m_summary;
-    QLabel *m_note;
     QTableWidget *m_table;
     QPushButton *m_choose;
     QPushButton *m_template;
