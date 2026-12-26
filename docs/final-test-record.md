@@ -1,6 +1,6 @@
 # 图书批量导入与交付包验收
 
-2026 年 12 月 26 日，应用版本 `3f4304f`，Windows 11 x64、Qt 6.9.3、MinGW GCC 13.1.0、Release。上一轮记录见 [读者端验收](final-test-record-1c952e9.md)。
+2026 年 12 月 26 日，应用版本 `84c3374`，Windows 11 x64、Qt 6.9.3、MinGW GCC 13.1.0、Release。上一轮记录见 [读者端验收](final-test-record-1c952e9.md)。
 
 ## 用金庸小说表试导入
 
@@ -19,7 +19,7 @@
 | 10 | 《碧血剑》，馆藏数量为 -2 | 拒绝负数，未写入 |
 | 11 | 《星港图书馆》，馆藏数量为 0 | 已借 1 册，原有馆藏和借阅记录保持不变 |
 
-桌面运行包实测到预览步骤。自动化测试在独立临时库中实际导入上述工作簿，生成的错误表只包含第 10 和 11 行。使用 Microsoft Excel 打开错误表，核对 7 个字段和两条原因。使用 Excel 另存测试表后重新导入，结果一致。
+桌面运行包已核对文件选择和预览界面。首屏不再显示额外说明，选表后显示文件名、统计和逐行校验结果。取消预览后，临时库仍为 68 种、1000 册。自动化测试在独立临时库中实际导入上述工作簿，生成的错误表只包含第 10 和 11 行。使用 Microsoft Excel 打开错误表，核对 7 个字段和两条原因。使用 Excel 另存测试表后重新导入，结果一致。
 
 ## 输入规则
 
@@ -56,7 +56,7 @@ CMake Release、qmake Release 和桌面 Qt Creator Debug 工程均已编译。CT
 
 | 文件 | 字节 | SHA-256 |
 | --- | ---: | --- |
-| `qt-library-management-windows.zip` | 29,633,872 | `8C3DB993E168EB7F06005A1E39F9D3C69967E25BBE89AC58BA3EFFF4E46B71F6` |
-| `qt-library-management.exe` | 3,980,125 | `1256C5AFB888D867953F2BB1ECF1BF18F49FDAC28C9F6FAA874FB7A9FA61FFF7` |
+| `qt-library-management-windows.zip` | 29,632,987 | `F60A723E700811EF6B79109DD76DCAA2455E77613C9F58009EA1FF20D209CB6A` |
+| `qt-library-management.exe` | 3,978,549 | `4685377F341FAE432CEC0970259BC5DA2DB988127BD35883B0A127775B3200D9` |
 
 第二台 Windows 电脑的独立验收仍待完成，见 [打包记录](windows-packaging.md)。

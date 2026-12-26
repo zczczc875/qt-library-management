@@ -23,7 +23,7 @@
 
 四号模块接口见 [accounts-interface.md](docs/accounts-interface.md)，界面截图见 [docs/screenshots](docs/screenshots)。
 
-管理员可在“图书管理 → 批量导入 Excel”中保存模板、预览并确认书目。合规行按编号新增或更新，错误行另存为 Excel。参见 [测试表](tests/金庸武侠小说导入测试.xlsx) 和 [使用与验收记录](docs/final-test-record.md)。本地应用版本 `3f4304f` 已通过 11 组 CTest。
+管理员可在“图书管理 → 批量导入 Excel”中保存模板、预览并确认书目。合规行按编号新增或更新，错误行另存为 Excel。参见 [测试表](tests/金庸武侠小说导入测试.xlsx) 和 [使用与验收记录](docs/final-test-record.md)。应用版本 `84c3374` 已通过 11 组 CTest。
 
 登录页现已提供读者自助注册：本地四位图形验证码、两次密码确认、账号使用规则勾选和重复用户名校验均已接入运行代码；管理员可以为读者补全读者证号、院系/部门、联系方式和读者类型。“记住我/下次免密登录”未实现，早期范围草案仅作历史资料保留在 [PR_DESCRIPTION.md](PR_DESCRIPTION.md)。
 
