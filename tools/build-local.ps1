@@ -14,7 +14,7 @@ param(
 $ErrorActionPreference = 'Stop'
 
 $root = Split-Path -Parent $PSScriptRoot
-$qt = 'C:/Qt/6.12.0/mingw_64'
+$qt = 'C:/Qt/6.9.3/mingw_64'
 $mingw = 'C:\Qt\Tools\mingw1310_64\bin'
 $gxx = "$mingw\g++.exe"
 $moc = "$qt/bin/moc.exe"
@@ -28,6 +28,8 @@ $includes = @(
     "-I$root/src",
     "-I$qt/include",
     "-I$qt/include/QtCore",
+    "-I$qt/include/QtCore/6.9.3",
+    "-I$qt/include/QtCore/6.9.3/QtCore",
     "-I$qt/include/QtGui",
     "-I$qt/include/QtWidgets",
     "-I$qt/include/QtSql",
@@ -62,6 +64,9 @@ function Invoke-Step {
 $sources = @(
     'src/common/session.cpp',
     'src/catalog/book_service.cpp',
+    'src/catalog/catalog_xlsx.cpp',
+    'src/catalog/book_import.cpp',
+    'src/catalog/book_import_dialog.cpp',
     'src/catalog/book_dialog.cpp',
     'src/catalog/admin_catalog_page.cpp',
     'src/catalog/admin_loan_page.cpp'

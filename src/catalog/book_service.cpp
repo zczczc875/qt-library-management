@@ -62,8 +62,10 @@ QString escapedLike(const QString &keyword)
     return QStringLiteral("%%%1%%").arg(escaped);
 }
 
+} // namespace
+
 // 校验界面提交的草稿；返回空字符串表示通过。
-QString validateDraft(const BookDraft &draft)
+QString CatalogService::validateDraft(const BookDraft &draft)
 {
     const QString code = draft.code.trimmed();
     const QString title = draft.title.trimmed();
@@ -86,7 +88,7 @@ QString validateDraft(const BookDraft &draft)
     return {};
 }
 
-OperationResult requireAdmin(const UserSession &session)
+OperationResult CatalogService::requireAdmin(const UserSession &session)
 {
     if (!session.isValid())
         return OperationResult::failure(BusinessError::NotAuthenticated,
@@ -96,8 +98,6 @@ OperationResult requireAdmin(const UserSession &session)
                                         QStringLiteral("只有管理员可以维护图书资料"));
     return OperationResult::success();
 }
-
-} // namespace
 
 CatalogService::CatalogService(QSqlDatabase database)
     : m_db(std::move(database))
