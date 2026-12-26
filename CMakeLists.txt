@@ -7,7 +7,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
 
-find_package(Qt6 REQUIRED COMPONENTS Core Gui Widgets Sql Network Test)
+find_package(Qt6 REQUIRED COMPONENTS Core CorePrivate Gui Widgets Sql Network Test)
 
 # 测试与演示直接使用 3 号维护的正式建表脚本。
 set(CATALOG_SCHEMA_FILE "${CMAKE_CURRENT_SOURCE_DIR}/db/schema.sql")
@@ -15,6 +15,9 @@ set(CATALOG_DEMO_DATA_FILE "${CMAKE_CURRENT_SOURCE_DIR}/db/demo-data.sql")
 
 add_library(catalog_core STATIC
     src/common/session.cpp
+    src/catalog/catalog_xlsx.cpp
+    src/catalog/book_import_dialog.cpp
+    src/catalog/book_import.cpp
     src/catalog/book_service.cpp
     src/catalog/book_dialog.cpp
     src/catalog/admin_catalog_page.cpp
@@ -22,7 +25,7 @@ add_library(catalog_core STATIC
 )
 
 target_include_directories(catalog_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
-target_link_libraries(catalog_core PUBLIC Qt6::Core Qt6::Gui Qt6::Widgets Qt6::Sql)
+target_link_libraries(catalog_core PRIVATE Qt6::CorePrivate PUBLIC Qt6::Core Qt6::Gui Qt6::Widgets Qt6::Sql)
 
 add_library(accounts_core STATIC
     src/common/session.cpp
@@ -75,6 +78,10 @@ target_link_libraries(tst_catalog PRIVATE catalog_core Qt6::Test)
 target_compile_definitions(tst_catalog PRIVATE CATALOG_SCHEMA_FILE="${CATALOG_SCHEMA_FILE}")
 add_test(NAME catalog_service COMMAND tst_catalog)
 
+add_executable(tst_catalog_import tests/tst_catalog_import.cpp resources.qrc)
+target_link_libraries(tst_catalog_import PRIVATE library_core Qt6::Test)
+add_test(NAME catalog_import COMMAND tst_catalog_import)
+
 add_executable(tst_catalog_ui tests/tst_catalog_ui.cpp)
 target_link_libraries(tst_catalog_ui PRIVATE catalog_core Qt6::Test)
 target_compile_definitions(tst_catalog_ui PRIVATE CATALOG_SCHEMA_FILE="${CATALOG_SCHEMA_FILE}" CATALOG_DEMO_DATA_FILE="${CATALOG_DEMO_DATA_FILE}")
@@ -113,7 +120,7 @@ add_executable(tst_admin_circulation tests/circulation/tst_admin_circulation.cpp
 target_link_libraries(tst_admin_circulation PRIVATE library_core Qt6::Test)
 add_test(NAME admin_circulation COMMAND tst_admin_circulation)
 
-foreach(test_name catalog_service catalog_ui accounts accounts_ui library_integration reader demo_catalog circulation_rollback circulation_due_statistics admin_circulation)
+foreach(test_name catalog_service catalog_import catalog_ui accounts accounts_ui library_integration reader demo_catalog circulation_rollback circulation_due_statistics admin_circulation)
     set_tests_properties(${test_name} PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 endforeach()
 

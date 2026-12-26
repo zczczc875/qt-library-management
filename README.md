@@ -23,13 +23,13 @@
 
 四号模块接口见 [accounts-interface.md](docs/accounts-interface.md)，界面截图见 [docs/screenshots](docs/screenshots)。
 
-本地集成版 `1c952e9` 已通过 Qt 6.9.3 Release 的 qmake 和 CMake 构建。CTest 10 组全部通过，Qt Test 共 99 条通过记录（含生命周期钩子）。Windows 运行包已解压并在隔离环境下启动演示模式。详见 [测试记录](docs/final-test-record.md)。
+管理员可在“图书管理 → 批量导入 Excel”中保存模板、预览并确认书目。合规行按编号新增或更新，错误行另存为 Excel。参见 [测试表](tests/金庸武侠小说导入测试.xlsx) 和 [使用与验收记录](docs/final-test-record.md)。应用版本 `84c3374` 已通过 11 组 CTest。
 
 登录页现已提供读者自助注册：本地四位图形验证码、两次密码确认、账号使用规则勾选和重复用户名校验均已接入运行代码；管理员可以为读者补全读者证号、院系/部门、联系方式和读者类型。“记住我/下次免密登录”未实现，早期范围草案仅作历史资料保留在 [PR_DESCRIPTION.md](PR_DESCRIPTION.md)。
 
 ## 构建
 
-完整工程（含 10 组测试）使用 Qt Creator 打开 `CMakeLists.txt`，选择 Qt 6 Kit 后构建。命令行示例（按本机 Qt 安装位置调整 `CMAKE_PREFIX_PATH`）：
+完整工程（含 11 组测试）使用 Qt Creator 打开 `CMakeLists.txt`，选择 Qt 6.9.3 MinGW 套件后构建。Excel 读写使用 Qt CorePrivate 的 ZIP 接口，编译需要配套私有头文件，部署时使用同版本 Qt 运行库，无需安装 Excel。命令行示例（按本机 Qt 安装位置调整 `CMAKE_PREFIX_PATH`）：
 
 ```powershell
 cmake -S . -B build -G Ninja -DCMAKE_PREFIX_PATH=C:/Qt/6.9.3/mingw_64

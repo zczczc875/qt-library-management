@@ -1,6 +1,7 @@
 #include "catalog/admin_catalog_page.h"
 
 #include "catalog/book_dialog.h"
+#include "catalog/book_import_dialog.h"
 #include "catalog/book_service.h"
 
 #include <QCheckBox>
@@ -73,6 +74,10 @@ AdminCatalogPage::AdminCatalogPage(CatalogService *service, const UserSession &s
     auto *addButton = new QPushButton(QStringLiteral("新增图书"), this);
     addButton->setObjectName(QStringLiteral("addButton"));
 
+    auto *importButton = new QPushButton(QStringLiteral("批量导入 Excel"), this);
+    importButton->setObjectName(QStringLiteral("importExcelButton"));
+    importButton->setEnabled(m_session.isValidAdmin());
+
     m_editButton = new QPushButton(QStringLiteral("编辑"), this);
     m_editButton->setObjectName(QStringLiteral("editButton"));
 
@@ -84,6 +89,7 @@ AdminCatalogPage::AdminCatalogPage(CatalogService *service, const UserSession &s
 
     auto *buttonRow = new QHBoxLayout;
     buttonRow->addWidget(addButton);
+    buttonRow->addWidget(importButton);
     buttonRow->addWidget(m_editButton);
     buttonRow->addWidget(m_deactivateButton);
     buttonRow->addWidget(m_reactivateButton);
@@ -110,6 +116,7 @@ AdminCatalogPage::AdminCatalogPage(CatalogService *service, const UserSession &s
     connect(searchButton, &QPushButton::clicked, this, &AdminCatalogPage::onSearch);
     connect(m_keyword, &QLineEdit::returnPressed, this, &AdminCatalogPage::onSearch);
     connect(m_showInactive, &QCheckBox::toggled, this, &AdminCatalogPage::onSearch);
+    connect(importButton, &QPushButton::clicked, this, &AdminCatalogPage::onImportBooks);
     connect(addButton, &QPushButton::clicked, this, &AdminCatalogPage::onAddBook);
     connect(m_editButton, &QPushButton::clicked, this, &AdminCatalogPage::onEditBook);
     connect(m_deactivateButton, &QPushButton::clicked, this, &AdminCatalogPage::onDeactivate);
@@ -167,7 +174,7 @@ void AdminCatalogPage::refresh()
         m_table->setItem(row, 6, statusItem);
     }
 
-    int copyCount = 0;
+    qint64 copyCount = 0;
     for (const BookRecord &book : m_books)
         copyCount += book.totalCount;
 
@@ -186,9 +193,8 @@ void AdminCatalogPage::refresh()
                          .arg(affected ? QStringLiteral("统计受筛选影响")
                                        : QStringLiteral("统计未受筛选影响")));
 
-    m_hint->setStyleSheet(QStringLiteral("color: #555;"));
-    m_hint->setText(QStringLiteral("库存中的借出数量由借还业务写入，此处只读；"
-                                   "鼠标悬停单元格可查看完整内容。"));
+    m_hint->clear();
+    m_hint->hide();
 
     updateButtonState();
 }
@@ -248,9 +254,25 @@ void AdminCatalogPage::onAddBook()
     m_showInactive->setChecked(false);
     refresh();
     m_hint->setStyleSheet(QStringLiteral("color: #2e7d32;"));
+    m_hint->show();
     m_hint->setText(QStringLiteral("已新增《%1》，入库 %2 册，可借 %2 册。")
                         .arg(result.book.title)
                         .arg(result.book.availableCount));
+}
+
+void AdminCatalogPage::onImportBooks()
+{
+    BookImportDialog dialog(m_service, m_session, this);
+    dialog.exec();
+    if (!dialog.completed())
+        return;
+    const auto &result = dialog.resultData();
+    m_keyword->clear();
+    refresh();
+    m_hint->setStyleSheet(result.rejected ? "color: #994422;" : "color: #246048;");
+    m_hint->show();
+    m_hint->setText(QStringLiteral("本次新增 %1 种，更新 %2 种，跳过 %3 行。")
+                        .arg(result.added).arg(result.updated).arg(result.rejected));
 }
 
 void AdminCatalogPage::onEditBook()
@@ -288,6 +310,7 @@ void AdminCatalogPage::onEditBook()
 
     refresh();
     m_hint->setStyleSheet(QStringLiteral("color: #2e7d32;"));
+    m_hint->show();
     m_hint->setText(QStringLiteral("已保存《%1》。").arg(draft.title));
 }
 
@@ -315,6 +338,7 @@ void AdminCatalogPage::onDeactivate()
 
     refresh();
     m_hint->setStyleSheet(QStringLiteral("color: #2e7d32;"));
+    m_hint->show();
     m_hint->setText(QStringLiteral("《%1》已下架，读者端不再展示。").arg(book->title));
 }
 
@@ -333,6 +357,7 @@ void AdminCatalogPage::onReactivate()
 
     refresh();
     m_hint->setStyleSheet(QStringLiteral("color: #2e7d32;"));
+    m_hint->show();
     m_hint->setText(QStringLiteral("《%1》已恢复上架。").arg(book->title));
 }
 
@@ -347,6 +372,7 @@ void AdminCatalogPage::onRowActivated(int row)
 void AdminCatalogPage::showFailure(const QString &title, const QString &message)
 {
     m_hint->setStyleSheet(QStringLiteral("color: #c62828;"));
+    m_hint->show();
     m_hint->setText(message);
     QMessageBox::warning(this, title, message);
 }

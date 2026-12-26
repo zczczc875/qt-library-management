@@ -1,4 +1,4 @@
-QT += core gui widgets network sql
+QT += core core-private gui widgets network sql
 
 CONFIG += c++17 warn_on
 CONFIG -= app_bundle
@@ -33,7 +33,9 @@ HEADERS += \
     src/catalog/admin_catalog_page.h \
     src/catalog/admin_circulation_page.h \
     src/catalog/admin_loan_page.h \
+    src/catalog/book_import_dialog.h \
     src/catalog/book_dialog.h \
+    src/catalog/catalog_xlsx.h \
     src/catalog/book_service.h \
     src/catalog/catalog_types.h \
     src/catalog/loan_query.h \
@@ -73,6 +75,9 @@ SOURCES += \
     src/catalog/admin_catalog_page.cpp \
     src/catalog/admin_loan_page.cpp \
     src/catalog/book_dialog.cpp \
+    src/catalog/catalog_xlsx.cpp \
+    src/catalog/book_import_dialog.cpp \
+    src/catalog/book_import.cpp \
     src/catalog/book_service.cpp \
     src/circulation/circulation_service.cpp \
     src/common/session.cpp \

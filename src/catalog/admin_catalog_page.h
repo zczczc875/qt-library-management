@@ -25,6 +25,7 @@ public:
 private slots:
     void onSearch();
     void onAddBook();
+    void onImportBooks();
     void onEditBook();
     void onDeactivate();
     void onReactivate();

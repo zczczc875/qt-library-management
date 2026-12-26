@@ -123,12 +123,18 @@ $startDemo = @"
 cd /d "%~dp0"
 start "" "%~dp0qt-library-management.exe" --demo %*
 "@
+$startImportTest = @"
+@echo off
+cd /d "%~dp0"
+start "" "%~dp0qt-library-management.exe" --demo --database "%TEMP%\qt-library-import-%RANDOM%-%RANDOM%.sqlite3"
+"@
 $startNormal = @"
 @echo off
 cd /d "%~dp0"
 start "" "%~dp0qt-library-management.exe" %*
 "@
 Set-Content -LiteralPath (Join-Path $OutputDir "start-demo.cmd") -Value $startDemo -Encoding ascii
+Set-Content -LiteralPath (Join-Path $OutputDir "start-import-test.cmd") -Value $startImportTest -Encoding ascii
 Set-Content -LiteralPath (Join-Path $OutputDir "start-normal.cmd") -Value $startNormal -Encoding ascii
 
 $qtVersion = (& $qmake -query QT_VERSION).Trim()
