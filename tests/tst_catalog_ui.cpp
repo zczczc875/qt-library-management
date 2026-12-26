@@ -6,6 +6,7 @@
 
 #include <QApplication>
 #include <QCheckBox>
+#include <QComboBox>
 #include <QDir>
 #include <QFile>
 #include <QLabel>
@@ -291,6 +292,7 @@ void TestCatalogUi::loanPageRendersRecords()
     returned.readerId = 2;
     returned.readerName = QStringLiteral("张同学");
     returned.borrowedAt = QStringLiteral("2026-03-01T09:30:00Z");
+    returned.dueAt = QStringLiteral("2026-03-31T09:30:00Z");
     returned.returnedAt = QStringLiteral("2026-03-05T10:00:00Z");
 
     LoanRecord open = returned;
@@ -298,6 +300,7 @@ void TestCatalogUi::loanPageRendersRecords()
     open.bookCode = QStringLiteral("B-1002");
     open.bookTitle = QStringLiteral("深入理解计算机系统");
     open.borrowedAt = QStringLiteral("2026-03-06T14:10:00Z");
+    open.dueAt = QStringLiteral("2026-04-05T14:10:00Z");
     open.returnedAt.clear();
 
     fake.result.loans = {returned, open};
@@ -312,12 +315,32 @@ void TestCatalogUi::loanPageRendersRecords()
     QVERIFY(table && summary);
 
     QCOMPARE(table->rowCount(), 2);
-    QCOMPARE(table->item(0, 6)->text(), QStringLiteral("已归还"));
-    QCOMPARE(table->item(1, 5)->text(), QStringLiteral("—"));
-    QCOMPARE(table->item(1, 6)->text(), QStringLiteral("未归还"));
-    QVERIFY(summary->text().contains(QStringLiteral("2")));
-    QVERIFY(summary->text().contains(QStringLiteral("1")));
-}
+    QCOMPARE(table->columnCount(), 8);
+    QCOMPARE(table->item(0, 7)->text(), QStringLiteral("已归还"));
+    QCOMPARE(table->item(1, 6)->text(), QStringLiteral("—"));
+    QCOMPARE(table->item(1, 7)->text(), QStringLiteral("未归还"));
+    QVERIFY(table->item(0, 5)->text().startsWith(QStringLiteral("03-31")));
+    QVERIFY(summary->text().contains(QStringLiteral("2 笔")));
+    QVERIFY(summary->text().contains(QStringLiteral("未还 1 笔")));
+    QVERIFY(summary->text().contains(QStringLiteral("超期 0 笔")));
+
+    // 超期记录可用“仅超期”筛选出来，并带红色状态
+    fake.result.loans.clear();
+    LoanRecord overdue = open;
+    overdue.id = 3;
+    overdue.bookCode = QStringLiteral("B-1004");
+    overdue.bookTitle = QStringLiteral("超期图书");
+    overdue.dueAt = QStringLiteral("2026-03-01T00:00:00Z");
+    overdue.isOverdue = true;
+    overdue.overdueDays = 5;
+    fake.result.loans = {returned, open, overdue};
+    auto *filter = page.findChild<QComboBox *>(QStringLiteral("loanFilterCombo"));
+    QVERIFY(filter);
+    filter->setCurrentIndex(2);
+    QCOMPARE(table->rowCount(), 1);
+    QCOMPARE(table->item(0, 7)->text(), QStringLiteral("超期 5 天"));
+    QVERIFY(summary->text().contains(QStringLiteral("超期 1 笔")));
+    }
 
 void TestCatalogUi::loanPageShowsFailureMessage()
 {

@@ -5,6 +5,7 @@
 
 #include <QWidget>
 
+class QComboBox;
 class QLabel;
 class QTableWidget;
 
@@ -20,6 +21,7 @@ public:
 private:
     ILoanQuery *m_query = nullptr;
     UserSession m_session;
+    QComboBox *m_filterCombo = nullptr;
     QTableWidget *m_table = nullptr;
     QLabel *m_summary = nullptr;
 };
